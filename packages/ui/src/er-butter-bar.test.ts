@@ -34,7 +34,7 @@ describe('ErButterBar', () => {
     expect(bar.shadowRoot?.querySelector('.detail')?.textContent).toBe(
       'Saving course snapshot',
     );
-    expect(bar.shadowRoot?.querySelector('.spinner')).not.toBeNull();
+    expect(bar.shadowRoot?.querySelector('.spinner')).toBeNull();
     expect(bar.shadowRoot?.querySelector('.progress-track')).not.toBeNull();
   });
 
@@ -134,5 +134,6 @@ describe('ErButterBar', () => {
     bar.position = 'inline';
     await bar.updateComplete;
     expect(barEl?.hasAttribute('popover')).toBe(false);
+    expect(barEl?.classList.contains('fallback-open')).toBe(false);
   });
 });

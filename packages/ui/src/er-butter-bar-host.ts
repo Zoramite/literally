@@ -6,6 +6,7 @@ import {
 import { mobile, print } from '@littoral/literally/structure/devices';
 import { LitElement, css, html, nothing } from 'lit';
 import { customElement, property, query, state } from 'lit/decorators.js';
+import { repeat } from 'lit/directives/repeat.js';
 
 import {
   ButterBarManager,
@@ -204,7 +205,9 @@ export class ErButterBarHost extends LitElement {
         role="region"
         aria-label=${this.regionLabel}
       >
-        ${this.notifications.map(
+        ${repeat(
+          this.notifications,
+          (item) => item.id,
           (item) => html`
             <er-butter-bar
               open

@@ -235,7 +235,7 @@ export class ErButterBar extends LitElement {
         }
       }
 
-      .bar.fallback-open:not([popover='']) {
+      :host(:not([position='inline'])) .bar.fallback-open {
         position: fixed;
         left: 0;
         right: 0;
@@ -244,7 +244,7 @@ export class ErButterBar extends LitElement {
         z-index: 1100;
       }
 
-      :host([position='top']) .bar.fallback-open:not([popover='']) {
+      :host([position='top']) .bar.fallback-open {
         top: var(--er-butter-bar-offset, var(--space-large, 20px));
         bottom: auto;
       }
@@ -290,25 +290,6 @@ export class ErButterBar extends LitElement {
         --er-icon-color: transparent;
         --er-icon-on-color: var(--_accent);
         --er-icon-font-size: 20px;
-      }
-
-      .spinner {
-        width: 18px;
-        height: 18px;
-        border-radius: 50%;
-        border: 2.5px solid color-mix(in srgb, var(--_accent) 25%, transparent);
-        border-top-color: var(--_accent);
-        box-sizing: border-box;
-        animation: er-butter-bar-spin 0.8s linear infinite;
-      }
-
-      @keyframes er-butter-bar-spin {
-        from {
-          transform: rotate(0deg);
-        }
-        to {
-          transform: rotate(360deg);
-        }
       }
 
       .content {
@@ -399,11 +380,8 @@ export class ErButterBar extends LitElement {
           transition: none;
           transform: none;
         }
-        .spinner,
         .progress-indicator {
           animation: none;
-        }
-        .progress-indicator {
           left: 0;
           width: 100%;
           opacity: 0.65;
@@ -516,7 +494,9 @@ export class ErButterBar extends LitElement {
     const supportsPopover =
       this.position !== 'inline' && typeof bar.showPopover === 'function';
 
-    if (supportsPopover) {
+    if (this.position === 'inline') {
+      bar.classList.remove('fallback-open');
+    } else if (supportsPopover) {
       bar.classList.remove('fallback-open');
       try {
         if (this.open && !bar.matches(':popover-open')) {
@@ -611,17 +591,15 @@ export class ErButterBar extends LitElement {
 
   private renderLeading() {
     if (this.type === 'progress') {
-      return html`
-        <slot name="icon">
-          <span class="spinner" aria-hidden="true"></span>
-        </slot>
-      `;
+      return nothing;
     }
     const iconName = DEFAULT_ICONS[this.type];
     return html`
-      <slot name="icon">
-        <er-icon .icon=${iconName} aria-hidden="true"></er-icon>
-      </slot>
+      <div class="leading">
+        <slot name="icon">
+          <er-icon .icon=${iconName} aria-hidden="true"></er-icon>
+        </slot>
+      </div>
     `;
   }
 
@@ -644,7 +622,7 @@ export class ErButterBar extends LitElement {
           @focusin=${this.handlePauseStart}
           @focusout=${this.handlePauseEnd}
         >
-          <div class="leading">${this.renderLeading()}</div>
+          ${this.renderLeading()}
           <div class="content">
             ${
               this.message
