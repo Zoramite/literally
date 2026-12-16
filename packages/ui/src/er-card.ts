@@ -3,6 +3,8 @@ import { breakpoints } from '@littoral/literally/structure/devices';
 import { LitElement, type PropertyValues, css, html } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 
+import { InteractiveA11yController } from './interactive-a11y.controller';
+
 /**
  * Card element for displaying information grouped together.
  *
@@ -45,8 +47,19 @@ export class ErCard extends NavigationMixin(LitElement) {
         padding: var(--er-card-padding, var(--space-medium));
       }
 
-      :host([path]:hover),
-      :host(.link:hover) {
+      :host(:focus-visible) {
+        outline: 2px solid var(--md-sys-color-primary);
+        outline-offset: 2px;
+      }
+
+      :host([disabled]) {
+        cursor: initial;
+        opacity: 0.5;
+      }
+
+      :host([path]:hover:not([disabled])),
+      :host([href]:hover:not([disabled])),
+      :host(.link:hover:not([disabled])) {
         /* background-color: var(--er-card-background-color-hover); */
         box-shadow:
           color-mix(in srgb, var(--md-sys-color-shadow) 12%, transparent) 0px
@@ -282,6 +295,19 @@ export class ErCard extends NavigationMixin(LitElement) {
 
   @property({ reflect: true })
   highlight?: string;
+
+  constructor() {
+    super();
+    new InteractiveA11yController(this, {
+      isInteractive: () =>
+        this.classList.contains('link') ||
+        this.hasNavigationTarget ||
+        Boolean(this.navigationCallback),
+      isDisabled: () => this.isDisabled,
+      requireDirectTarget: true,
+      observeClass: true,
+    });
+  }
 
   connectedCallback(): void {
     super.connectedCallback();

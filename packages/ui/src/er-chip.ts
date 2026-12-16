@@ -4,6 +4,8 @@ import { breakpoints } from '@littoral/literally/structure/devices';
 import { LitElement, css, html, nothing } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 
+import { InteractiveA11yController } from './interactive-a11y.controller';
+
 /**
  * Chip element for displaying info in a stylized way.
  *
@@ -91,6 +93,11 @@ export class ErChip extends NavigationMixin(LitElement) {
         white-space: nowrap;
       }
 
+      :host(:focus-visible) {
+        outline: 2px solid var(--md-sys-color-primary);
+        outline-offset: 2px;
+      }
+
       :host([disabled]) {
         cursor: initial;
         opacity: 0.5;
@@ -155,15 +162,15 @@ export class ErChip extends NavigationMixin(LitElement) {
 
       :host([selected]),
       :host([aria-pressed='true']) {
-        --er-chip-background-color: var(
+        background-color: var(
           --er-chip-selected-background-color,
           var(--md-sys-color-primary-container)
         );
-        --er-chip-border-color: var(
+        border-color: var(
           --er-chip-selected-border-color,
           var(--md-sys-color-primary)
         );
-        --er-chip-color: var(
+        color: var(
           --er-chip-selected-color,
           var(--md-sys-color-on-primary-container)
         );
@@ -396,6 +403,17 @@ export class ErChip extends NavigationMixin(LitElement) {
   /** Selected/pressed visual state for toggleable chips. */
   @property({ type: Boolean, reflect: true })
   selected = false;
+
+  constructor() {
+    super();
+    new InteractiveA11yController(this, {
+      isInteractive: () =>
+        !this.hasNavigationTarget &&
+        (this.classList.contains('link') || Boolean(this.navigationCallback)),
+      isDisabled: () => this.isDisabled,
+      observeClass: true,
+    });
+  }
 
   render() {
     const content = html`

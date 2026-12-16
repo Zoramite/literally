@@ -223,4 +223,65 @@ describe('ErButton', () => {
     expect(button.hasAttribute('role')).toBe(false);
     expect(button.hasAttribute('tabindex')).toBe(false);
   });
+
+  test('submits and resets external <form> referenced by form="id"', async () => {
+    const form = document.createElement('form');
+    form.id = 'external-dialog-form';
+    const submitSpy = vi.fn((e: Event) => e.preventDefault());
+    const resetSpy = vi.fn();
+    form.addEventListener('submit', submitSpy);
+    form.addEventListener('reset', resetSpy);
+    container.appendChild(form);
+
+    const submitBtn = document.createElement('er-button') as ErButton;
+    submitBtn.setAttribute('type', 'submit');
+    submitBtn.setAttribute('form', 'external-dialog-form');
+    submitBtn.setAttribute('label', 'Save');
+    container.appendChild(submitBtn);
+
+    const resetBtn = document.createElement('er-button') as ErButton;
+    resetBtn.setAttribute('type', 'reset');
+    resetBtn.setAttribute('form', 'external-dialog-form');
+    resetBtn.setAttribute('label', 'Reset');
+    container.appendChild(resetBtn);
+
+    await Promise.all([submitBtn.updateComplete, resetBtn.updateComplete]);
+
+    submitBtn.click();
+    expect(submitSpy).toHaveBeenCalledTimes(1);
+
+    resetBtn.click();
+    expect(resetSpy).toHaveBeenCalledTimes(1);
+  });
+
+  test('triggers implicit Enter-key submission on multi-input form for er-button[type="submit"]', async () => {
+    const form = document.createElement('form');
+    form.id = 'multi-input-form';
+    const input1 = document.createElement('input');
+    input1.type = 'text';
+    const input2 = document.createElement('input');
+    input2.type = 'password';
+    form.append(input1, input2);
+
+    const submitSpy = vi.fn((e: Event) => e.preventDefault());
+    form.addEventListener('submit', submitSpy);
+    container.appendChild(form);
+
+    const submitBtn = document.createElement('er-button') as ErButton;
+    submitBtn.setAttribute('type', 'submit');
+    submitBtn.setAttribute('form', 'multi-input-form');
+    submitBtn.setAttribute('label', 'Continue');
+    container.appendChild(submitBtn);
+    await submitBtn.updateComplete;
+
+    input2.dispatchEvent(
+      new KeyboardEvent('keydown', {
+        key: 'Enter',
+        bubbles: true,
+        cancelable: true,
+      }),
+    );
+
+    expect(submitSpy).toHaveBeenCalledTimes(1);
+  });
 });

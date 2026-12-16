@@ -414,6 +414,10 @@ export class ErButton extends NavigationMixin(LitElement) {
   @property({ reflect: true })
   type: 'button' | 'submit' | 'reset' = 'button';
 
+  /** ID of an external `<form>` element to submit or reset (mirrors native `<button form>`). */
+  @property({ reflect: true })
+  form?: string;
+
   /** ID of a popover element to control on activation (HTML Popover API). */
   @property({ attribute: 'popovertarget', reflect: true })
   popoverTarget?: string;
@@ -431,6 +435,7 @@ export class ErButton extends NavigationMixin(LitElement) {
   private _internals?: ElementInternals;
   private _managedTabIndex = false;
   private _managedRole = false;
+  private _boundForm: HTMLFormElement | null = null;
 
   constructor() {
     super();
@@ -459,6 +464,85 @@ export class ErButton extends NavigationMixin(LitElement) {
     }
   };
 
+  private _resolveForm(): HTMLFormElement | null {
+    if (this.form) {
+      const root = this.getRootNode();
+      let el: HTMLElement | null = null;
+      if (root instanceof ShadowRoot || root instanceof Document) {
+        el = root.getElementById(this.form);
+      }
+      if (!el && typeof document !== 'undefined') {
+        el = document.getElementById(this.form);
+      }
+      return el instanceof HTMLFormElement ? el : null;
+    }
+
+    return this._internals?.form ?? this.closest('form');
+  }
+
+  private _onFormKeyDown = (evt: KeyboardEvent) => {
+    if (
+      evt.key !== 'Enter' ||
+      evt.defaultPrevented ||
+      evt.isComposing ||
+      this._effectiveDisabled
+    ) {
+      return;
+    }
+
+    const target = evt.target;
+    if (!(target instanceof HTMLInputElement)) {
+      return;
+    }
+
+    const nonTextTypes = new Set([
+      'button',
+      'submit',
+      'reset',
+      'checkbox',
+      'radio',
+      'file',
+      'image',
+    ]);
+    if (nonTextTypes.has(target.type)) {
+      return;
+    }
+
+    // If the form already has a native submit button, let the browser handle implicit submission.
+    const form = this._boundForm;
+    if (!form) {
+      return;
+    }
+    const hasNativeSubmit = form.querySelector(
+      'button:not([type]):not([disabled]), button[type="submit"]:not([disabled]), input[type="submit"]:not([disabled])',
+    );
+    if (hasNativeSubmit) {
+      return;
+    }
+
+    evt.preventDefault();
+    form.requestSubmit();
+  };
+
+  private _syncFormEnterListener(): void {
+    const nextForm =
+      this.isConnected && this.type === 'submit' ? this._resolveForm() : null;
+
+    if (this._boundForm === nextForm) {
+      return;
+    }
+
+    if (this._boundForm) {
+      this._boundForm.removeEventListener('keydown', this._onFormKeyDown);
+      this._boundForm = null;
+    }
+
+    if (nextForm) {
+      nextForm.addEventListener('keydown', this._onFormKeyDown);
+      this._boundForm = nextForm;
+    }
+  }
+
   private _onButtonClick = (evt: MouseEvent) => {
     if (this._effectiveDisabled || evt.defaultPrevented) {
       return;
@@ -469,9 +553,9 @@ export class ErButton extends NavigationMixin(LitElement) {
     }
 
     if (this.type === 'submit') {
-      this._internals?.form?.requestSubmit();
+      this._resolveForm()?.requestSubmit();
     } else if (this.type === 'reset') {
-      this._internals?.form?.reset();
+      this._resolveForm()?.reset();
     }
   };
 
@@ -598,6 +682,7 @@ export class ErButton extends NavigationMixin(LitElement) {
     this.addEventListener('keydown', this._onKeyDown);
     this.addEventListener('keyup', this._onKeyUp);
     this._syncAccessibility();
+    this._syncFormEnterListener();
   }
 
   disconnectedCallback(): void {
@@ -605,6 +690,10 @@ export class ErButton extends NavigationMixin(LitElement) {
     this.removeEventListener('click', this._onButtonClick);
     this.removeEventListener('keydown', this._onKeyDown);
     this.removeEventListener('keyup', this._onKeyUp);
+    if (this._boundForm) {
+      this._boundForm.removeEventListener('keydown', this._onFormKeyDown);
+      this._boundForm = null;
+    }
     super.disconnectedCallback();
   }
 
@@ -686,6 +775,10 @@ export class ErButton extends NavigationMixin(LitElement) {
       changedProperties.has('href')
     ) {
       this._syncAccessibility();
+    }
+
+    if (changedProperties.has('type') || changedProperties.has('form')) {
+      this._syncFormEnterListener();
     }
   }
 

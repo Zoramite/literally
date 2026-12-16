@@ -95,4 +95,34 @@ describe('ErChip', () => {
     expect(anchor).not.toBeNull();
     expect(anchor?.getAttribute('href')).toBe('/topic/algebra');
   });
+
+  test('adds keyboard a11y when class="link" is present and respects disabled', async () => {
+    const chip = document.createElement('er-chip') as ErChip;
+    chip.classList.add('link');
+    chip.textContent = 'Filter';
+    container.appendChild(chip);
+    await chip.updateComplete;
+
+    expect(chip.getAttribute('role')).toBe('button');
+    expect(chip.getAttribute('tabindex')).toBe('0');
+
+    let clicks = 0;
+    chip.addEventListener('click', () => clicks++);
+
+    chip.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }),
+    );
+    expect(clicks).toBe(1);
+
+    chip.dispatchEvent(
+      new KeyboardEvent('keydown', { key: ' ', bubbles: true }),
+    );
+    chip.dispatchEvent(new KeyboardEvent('keyup', { key: ' ', bubbles: true }));
+    expect(clicks).toBe(2);
+
+    chip.setAttribute('disabled', '');
+    await chip.updateComplete;
+    expect(chip.getAttribute('aria-disabled')).toBe('true');
+    expect(chip.getAttribute('tabindex')).toBe('-1');
+  });
 });
