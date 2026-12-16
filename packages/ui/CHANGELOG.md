@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.3.0](https://github.com/Zoramite/literally/compare/ui-v1.2.0...ui-v1.3.0) (2026-12-16)
+
+
+### Features
+
+* add er-tabs, er-segmented-control, interactive a11y controller, and form ergonomics ([a583a8d](https://github.com/Zoramite/literally/commit/a583a8d40e58d0b32f445b6d9a7b335d5da66bf3))
+
 ## [1.2.0](https://github.com/Zoramite/literally/compare/ui-v1.1.0...ui-v1.2.0) (2026-12-16)
 
 
