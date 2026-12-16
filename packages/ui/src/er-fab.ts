@@ -55,12 +55,15 @@ export class ErFab extends NavigationMixin(LitElement) {
         align-items: center;
         background-color: var(
           --er-fab-background-color,
-          var(--md-sys-color-surface)
+          var(--er-fab-theme-background-color, var(--md-sys-color-surface))
         );
         border: 1px solid var(--er-fab-border-color, transparent);
         border-radius: var(--er-fab-border-radius, var(--space-small));
         box-sizing: border-box;
-        color: var(--er-fab-color, var(--md-sys-color-on-surface));
+        color: var(
+          --er-fab-color,
+          var(--er-fab-theme-color, var(--md-sys-color-on-surface))
+        );
         cursor: pointer;
         display: inline-flex;
         flex-direction: row;
@@ -76,10 +79,21 @@ export class ErFab extends NavigationMixin(LitElement) {
           --er-fab-icon-font-size,
           var(--er-fab-font-size, 1em)
         );
+        --er-icon-on-color: var(
+          --er-fab-color,
+          var(--er-fab-theme-color, var(--md-sys-color-on-surface))
+        );
         gap: var(--space-small);
         line-height: 1;
+        min-height: var(--er-fab-min-height, var(--er-min-touch-target, auto));
         padding: var(--space-small) var(--space-medium);
+        position: relative;
         white-space: nowrap;
+      }
+
+      :host(:focus-visible) {
+        outline: 2px solid var(--md-sys-color-primary);
+        outline-offset: 2px;
       }
 
       :host([disabled]) {
@@ -113,15 +127,31 @@ export class ErFab extends NavigationMixin(LitElement) {
       }
 
       :host(.secondary) {
-        --er-fab-border-color: var(--er-fab-theme-background-color);
-        --er-fab-color: var(--er-fab-theme-background-color);
-        --er-icon-on-color: var(--er-fab-theme-background-color);
+        --er-fab-background-color: transparent;
+        --er-fab-border-color: var(
+          --er-fab-theme-outline-color,
+          var(--er-fab-theme-background-color)
+        );
+        --er-fab-color: var(
+          --er-fab-theme-foreground-color,
+          var(--er-fab-theme-background-color)
+        );
+        --er-icon-on-color: var(
+          --er-fab-theme-foreground-color,
+          var(--er-fab-theme-background-color)
+        );
       }
 
       :host(.tertiary) {
         --er-fab-background-color: transparent;
-        --er-fab-color: var(--er-fab-theme-background-color);
-        --er-icon-on-color: var(--er-fab-theme-background-color);
+        --er-fab-color: var(
+          --er-fab-theme-foreground-color,
+          var(--er-fab-theme-background-color)
+        );
+        --er-icon-on-color: var(
+          --er-fab-theme-foreground-color,
+          var(--er-fab-theme-background-color)
+        );
       }
 
       :host(.themePrimary) {
@@ -169,27 +199,71 @@ export class ErFab extends NavigationMixin(LitElement) {
       :host(.themeSurface) {
         --er-fab-theme-background-color: var(--md-sys-color-surface);
         --er-fab-theme-color: var(--md-sys-color-on-surface);
+        --er-fab-theme-foreground-color: var(--md-sys-color-on-surface);
+        --er-fab-theme-outline-color: var(--md-sys-color-outline-variant);
       }
 
       :host(.themeSurfaceVariant) {
         --er-fab-theme-background-color: var(--md-sys-color-surface-variant);
         --er-fab-theme-color: var(--md-sys-color-on-surface-variant);
+        --er-fab-theme-foreground-color: var(--md-sys-color-on-surface-variant);
+        --er-fab-theme-outline-color: var(--md-sys-color-outline-variant);
       }
 
       :host(.themeSurfaceContainer) {
         --er-fab-theme-background-color: var(--md-sys-color-surface-container);
         --er-fab-theme-color: var(--md-sys-color-on-surface);
+        --er-fab-theme-foreground-color: var(--md-sys-color-on-surface);
+        --er-fab-theme-outline-color: var(--md-sys-color-outline-variant);
       }
 
       :host([path]:hover:not([disabled])),
+      :host([href]:hover:not([disabled])),
       :host(.link:hover:not([disabled])) {
         outline: 1px solid
           color-mix(
             in srgb,
-            var(--er-fab-theme-background-color) 60%,
+            var(
+                --er-fab-theme-outline-color,
+                var(
+                  --er-fab-theme-background-color,
+                  var(--md-sys-color-outline)
+                )
+              )
+              60%,
             transparent
           );
         outline-offset: -1px;
+      }
+
+      .nav-link {
+        align-items: inherit;
+        color: inherit;
+        display: inline-flex;
+        flex-direction: inherit;
+        flex-wrap: inherit;
+        gap: inherit;
+        justify-content: inherit;
+        text-decoration: none;
+        width: 100%;
+      }
+
+      .nav-link::after {
+        border-radius: inherit;
+        content: '';
+        inset: 0;
+        position: absolute;
+      }
+
+      .nav-link:focus-visible {
+        outline: 2px solid var(--md-sys-color-primary);
+        outline-offset: 2px;
+      }
+
+      er-icon {
+        background-color: transparent;
+        border: none;
+        flex-shrink: 0;
       }
     `,
     // Targeted breakpoint styles.
@@ -276,12 +350,90 @@ export class ErFab extends NavigationMixin(LitElement) {
   @property({})
   label?: string;
 
+  private _managedTabIndex = false;
+  private _managedRole = false;
+
+  private _onKeyDown = (evt: KeyboardEvent) => {
+    if (this.hasNavigationTarget || this.isDisabled) {
+      return;
+    }
+
+    if (evt.key === 'Enter') {
+      evt.preventDefault();
+      this.click();
+    } else if (evt.key === ' ') {
+      evt.preventDefault();
+    }
+  };
+
+  private _onKeyUp = (evt: KeyboardEvent) => {
+    if (this.hasNavigationTarget || this.isDisabled) {
+      return;
+    }
+
+    if (evt.key === ' ') {
+      evt.preventDefault();
+      this.click();
+    }
+  };
+
+  private _syncAccessibility(): void {
+    if (this.hasNavigationTarget) {
+      if (this._managedRole) {
+        this.removeAttribute('role');
+        this._managedRole = false;
+      }
+      if (this._managedTabIndex) {
+        this.removeAttribute('tabindex');
+        this._managedTabIndex = false;
+      }
+      if (this.isDisabled) {
+        this.setAttribute('aria-disabled', 'true');
+      } else {
+        this.removeAttribute('aria-disabled');
+      }
+      return;
+    }
+
+    if (!this.hasAttribute('role')) {
+      this.setAttribute('role', 'button');
+      this._managedRole = true;
+    }
+
+    if (this.isDisabled) {
+      this.setAttribute('aria-disabled', 'true');
+      if (
+        !this.hasAttribute('tabindex') ||
+        this._managedTabIndex ||
+        this.getAttribute('tabindex') === '0'
+      ) {
+        this.setAttribute('tabindex', '-1');
+        this._managedTabIndex = true;
+      }
+    } else {
+      this.removeAttribute('aria-disabled');
+      if (!this.hasAttribute('tabindex') || this._managedTabIndex) {
+        this.setAttribute('tabindex', '0');
+        this._managedTabIndex = true;
+      }
+    }
+  }
+
   connectedCallback(): void {
     super.connectedCallback();
 
     this.title = this.label ?? '';
 
     this.updateHighlight();
+    this.addEventListener('keydown', this._onKeyDown);
+    this.addEventListener('keyup', this._onKeyUp);
+    this._syncAccessibility();
+  }
+
+  disconnectedCallback(): void {
+    this.removeEventListener('keydown', this._onKeyDown);
+    this.removeEventListener('keyup', this._onKeyUp);
+    super.disconnectedCallback();
   }
 
   get isExpanded(): boolean {
@@ -316,7 +468,23 @@ export class ErFab extends NavigationMixin(LitElement) {
   }
 
   render() {
-    return html`${this.renderIcon()}${this.renderLabel()}`;
+    const content = html`${this.renderIcon()}${this.renderLabel()}`;
+
+    if (this.hasNavigationTarget) {
+      const href = this.isDisabled ? undefined : this.resolvedHref;
+      return html`<a
+        class="nav-link"
+        href=${href ?? nothing}
+        target=${this.resolvedTarget ?? nothing}
+        rel=${this.resolvedRel ?? nothing}
+        aria-disabled=${this.isDisabled ? 'true' : nothing}
+        aria-label=${!this.isExpanded && this.label ? this.label : nothing}
+        @click=${this.handleAnchorClick}
+        >${content}</a
+      >`;
+    }
+
+    return content;
   }
 
   renderIcon() {
@@ -342,6 +510,15 @@ export class ErFab extends NavigationMixin(LitElement) {
 
     if (changedProperties.has('highlight')) {
       this.updateHighlight();
+    }
+
+    if (
+      changedProperties.has('isDisabled') ||
+      changedProperties.has('path') ||
+      changedProperties.has('rootPath') ||
+      changedProperties.has('href')
+    ) {
+      this._syncAccessibility();
     }
   }
 

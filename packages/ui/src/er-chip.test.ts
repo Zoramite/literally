@@ -73,5 +73,26 @@ describe('ErChip', () => {
     expect(combinedStyles).toContain('.fontSizeSmallOnMobile');
     expect(combinedStyles).toContain('--er-sys-body-font-size-small');
     expect(combinedStyles).toContain('--er-sys-body-font-size-large');
+    expect(combinedStyles).toContain('--er-chip-border-width');
+    expect(combinedStyles).toContain('--er-chip-border-style');
+    expect(combinedStyles).toContain('--er-chip-theme-foreground-color');
+    expect(combinedStyles).toContain('--er-chip-theme-outline-color');
+    expect(combinedStyles).toContain(':host([selected])');
+    expect(combinedStyles).toContain(":host([aria-pressed='true'])");
+    expect(combinedStyles).toContain('display: inline-flex');
+  });
+
+  test('wraps slotted content in .label for multi-node children and renders native <a> when path is set', async () => {
+    const chip = document.createElement('er-chip') as ErChip;
+    chip.setAttribute('icon-start', 'star');
+    chip.setAttribute('path', '/topic/algebra');
+    chip.innerHTML = '<span>Algebra</span><span>Level 2</span>';
+    container.appendChild(chip);
+    await chip.updateComplete;
+
+    expect(chip.shadowRoot?.querySelector('.label slot')).not.toBeNull();
+    const anchor = chip.shadowRoot?.querySelector('a.nav-link');
+    expect(anchor).not.toBeNull();
+    expect(anchor?.getAttribute('href')).toBe('/topic/algebra');
   });
 });

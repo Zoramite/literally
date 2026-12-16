@@ -14,6 +14,7 @@ import { customElement } from 'lit/decorators.js';
  * @slot - Grid contents.
  *
  * @cssclass sub - Subgrid for nesting inside another grid or grid item. Inherits parent column tracks and removes page margins.
+ * @cssclass noMargin - Remove outer horizontal margins for embedding inside padded containers.
  * @cssclass gapRowSmall - Set small row gap. Supports breakpoint suffixes (e.g. gapRowSmallOnMobile).
  * @cssclass gapRowMedium - Set medium row gap. Supports breakpoint suffixes (e.g. gapRowMediumOnMobile).
  * @cssclass gapRowLarge - Set large row gap. Supports breakpoint suffixes (e.g. gapRowLargeOnMobile).
@@ -42,7 +43,7 @@ export class ErGrid extends LitElement {
         display: grid;
         /* 4 Columns on mobile */
         grid-template-columns: repeat(4, 1fr);
-        margin: 0 var(--grid-margin);
+        margin: 0 var(--er-grid-margin, var(--grid-margin));
         row-gap: var(--grid-gap-row, var(--grid-gap));
       }
 
@@ -70,6 +71,10 @@ export class ErGrid extends LitElement {
       :host(.sub) {
         grid-column: 1 / -1;
         grid-template-columns: subgrid;
+        margin: 0;
+      }
+
+      :host(.noMargin) {
         margin: 0;
       }
     `,

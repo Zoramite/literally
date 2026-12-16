@@ -52,20 +52,30 @@ automatically when the localization changes.
 
 **File**: [er-a.ts](src/navigation/er-a.ts)
 
-In-app replacement for `<a>` links.
+In-app replacement for `<a>` links that renders a native `<a href>` anchor
+for right-click, Cmd/Ctrl+click, accessibility, and SEO while using SPA
+routing on normal in-app clicks.
 
 #### Properties & Attributes
 
-| Name                        | Type                | Default    | Description |
-| --------------------------- | ------------------- | ---------- | ----------- |
-| `disabled` (attr)           | `boolean`           | `false`    |             |
-| `path` (attr)               | `string             | undefined` | `undefined` |     |
-| `root-path` (attr)          | `string             | undefined` | `undefined` |     |
-| `open-new` (attr)           | `boolean`           | `false`    |             |
-| `isDisabled` (prop)         | `boolean`           | `false`    |             |
-| `rootPath` (prop)           | `string             | undefined` | `undefined` |     |
-| `openInNewWindow` (prop)    | `boolean`           | `false`    |             |
-| `navigationCallback` (prop) | `NavigationCallback | undefined` | `-`         |     |
+| Name                         | Type                | Default    | Description                                                                                                                                                                                                                         |
+| ---------------------------- | ------------------- | ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `disabled` (attr)            | `boolean`           | `false`    |                                                                                                                                                                                                                                     |
+| `href` (attr)                | `string             | undefined` | `undefined`                                                                                                                                                                                                                         |     |
+| `target` (attr)              | `string             | undefined` | `undefined`                                                                                                                                                                                                                         |     |
+| `rel` (attr)                 | `string             | undefined` | `undefined`                                                                                                                                                                                                                         |     |
+| `path` (attr)                | `string             | undefined` | `undefined`                                                                                                                                                                                                                         |     |
+| `root-path` (attr)           | `string             | undefined` | `undefined`                                                                                                                                                                                                                         |     |
+| `open-new` (attr)            | `boolean`           | `false`    |                                                                                                                                                                                                                                     |
+| `isDisabled` (prop)          | `boolean`           | `false`    |                                                                                                                                                                                                                                     |
+| `rootPath` (prop)            | `string             | undefined` | `undefined`                                                                                                                                                                                                                         |     |
+| `openInNewWindow` (prop)     | `boolean`           | `false`    |                                                                                                                                                                                                                                     |
+| `navigationCallback` (prop)  | `NavigationCallback | undefined` | `-`                                                                                                                                                                                                                                 |     |
+| `resolvedHref` (prop)        | `string             | undefined` | `-`                                                                                                                                                                                                                                 |     |
+| `resolvedTarget` (prop)      | `string             | undefined` | `-`                                                                                                                                                                                                                                 |     |
+| `resolvedRel` (prop)         | `string             | undefined` | `-`                                                                                                                                                                                                                                 |     |
+| `hasNavigationTarget` (prop) | `boolean`           | `-`        |                                                                                                                                                                                                                                     |
+| `handleAnchorClick` (prop)   | `any`               | `-`        | Click handler for components that render a native `<a href>` inside their shadow DOM. Preserves native browser behavior for modified clicks, `target="_blank"`, and external URLs while using SPA routing for normal in-app clicks. |
 
 #### Slots
 

@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { afterEach, beforeEach, describe, expect, test } from 'vitest';
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 
 import { ErButton } from './er-button';
 import './er-button';
@@ -143,5 +143,84 @@ describe('ErButton', () => {
     expect(combinedStyles).toContain('.themeSecondary');
     expect(combinedStyles).toContain('.themeTertiary');
     expect(combinedStyles).toContain('.themeError');
+    expect(combinedStyles).toContain('--er-button-theme-foreground-color');
+    expect(combinedStyles).toContain('--er-button-theme-outline-color');
+    expect(combinedStyles).toContain('--er-button-min-height');
+    expect(combinedStyles).toContain('--er-min-touch-target');
+    expect(combinedStyles).toContain(':host(.wrap)');
+  });
+
+  test('sets role="button", tabindex="0", and activates on Enter and Space', async () => {
+    const button = document.createElement('er-button') as ErButton;
+    button.setAttribute('label', 'Submit');
+    container.appendChild(button);
+    await button.updateComplete;
+
+    expect(button.getAttribute('role')).toBe('button');
+    expect(button.getAttribute('tabindex')).toBe('0');
+
+    const clickSpy = vi.fn();
+    button.addEventListener('click', clickSpy);
+
+    button.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }),
+    );
+    expect(clickSpy).toHaveBeenCalledTimes(1);
+
+    button.dispatchEvent(
+      new KeyboardEvent('keydown', { key: ' ', bubbles: true }),
+    );
+    button.dispatchEvent(
+      new KeyboardEvent('keyup', { key: ' ', bubbles: true }),
+    );
+    expect(clickSpy).toHaveBeenCalledTimes(2);
+  });
+
+  test('blocks external click handlers and sets aria-disabled when disabled', async () => {
+    const button = document.createElement('er-button') as ErButton;
+    button.setAttribute('label', 'Disabled');
+    button.setAttribute('disabled', '');
+    container.appendChild(button);
+    await button.updateComplete;
+
+    expect(button.getAttribute('aria-disabled')).toBe('true');
+    expect(button.getAttribute('tabindex')).toBe('-1');
+
+    const clickSpy = vi.fn();
+    button.addEventListener('click', clickSpy);
+    button.click();
+
+    expect(clickSpy).not.toHaveBeenCalled();
+  });
+
+  test('invokes popovertarget element on click', async () => {
+    const popover = document.createElement('div');
+    popover.id = 'test-menu';
+    const toggleSpy = vi.fn();
+    popover.togglePopover = toggleSpy;
+    container.appendChild(popover);
+
+    const button = document.createElement('er-button') as ErButton;
+    button.setAttribute('label', 'Menu');
+    button.setAttribute('popovertarget', 'test-menu');
+    container.appendChild(button);
+    await button.updateComplete;
+
+    button.click();
+    expect(toggleSpy).toHaveBeenCalledTimes(1);
+  });
+
+  test('renders native <a class="nav-link"> when path is set', async () => {
+    const button = document.createElement('er-button') as ErButton;
+    button.setAttribute('path', '/settings');
+    button.setAttribute('label', 'Settings');
+    container.appendChild(button);
+    await button.updateComplete;
+
+    const anchor = button.shadowRoot?.querySelector('a.nav-link');
+    expect(anchor).not.toBeNull();
+    expect(anchor?.getAttribute('href')).toBe('/settings');
+    expect(button.hasAttribute('role')).toBe(false);
+    expect(button.hasAttribute('tabindex')).toBe(false);
   });
 });

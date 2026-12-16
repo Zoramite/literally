@@ -200,3 +200,35 @@ export const FontSizes: StoryObj = {
     </div>
   `,
 };
+
+export const SurfaceContrastAndFeatures: StoryObj = {
+  render: () => html`
+    <div
+      style="display: flex; gap: 12px; flex-wrap: wrap; align-items: center;"
+    >
+      <er-chip class="secondary themeSurface" icon-start="info"
+        >Secondary Surface</er-chip
+      >
+      <er-chip class="tertiary themeSurface" icon-start="help"
+        >Tertiary Surface</er-chip
+      >
+      <er-chip class="themePrimaryContainer" icon-start="bolt"
+        >Auto-Activated Theme</er-chip
+      >
+      <er-chip
+        class="secondary themePrimary"
+        style="--er-chip-border-width: 1.5px; --er-chip-border-style: dashed;"
+        icon-start="explore"
+      >
+        <span>Uncharted</span><span>•</span><span>0/5</span>
+      </er-chip>
+      <er-chip selected icon-start="check">Selected Chip</er-chip>
+      <er-chip
+        class="secondary themePrimary"
+        path="/topics"
+        icon-end="arrow_forward"
+        >Link Chip</er-chip
+      >
+    </div>
+  `,
+};

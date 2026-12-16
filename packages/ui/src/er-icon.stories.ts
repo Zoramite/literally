@@ -119,3 +119,45 @@ export const HighlightedBig: Story = {
     </div>
   `,
 };
+
+export const VariantsAndFilled: Story = {
+  render: () => html`
+    <div
+      style="display: flex; gap: 16px; align-items: center; --er-icon-font-size: 32px;"
+    >
+      <er-icon
+        class="themePrimary roundish padSmall"
+        icon="favorite"
+        variant="outlined"
+      ></er-icon>
+      <er-icon
+        class="themePrimary roundish padSmall"
+        icon="favorite"
+        variant="outlined"
+        filled
+      ></er-icon>
+      <er-icon
+        class="themeSecondary roundish padSmall"
+        icon="favorite"
+        variant="rounded"
+      ></er-icon>
+      <er-icon
+        class="themeSecondary roundish padSmall"
+        icon="favorite"
+        variant="rounded"
+        filled
+      ></er-icon>
+      <er-icon
+        class="themeTertiary roundish padSmall"
+        icon="favorite"
+        variant="sharp"
+      ></er-icon>
+      <er-icon
+        class="themeTertiary roundish padSmall"
+        icon="favorite"
+        variant="sharp"
+        filled
+      ></er-icon>
+    </div>
+  `,
+};

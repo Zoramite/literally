@@ -48,15 +48,39 @@ export class ErIcon extends NavigationMixin(LitElement) {
         align-items: center;
         justify-content: center;
         font-size: var(--er-icon-font-size, 24px);
-        font-variation-settings:
+        font-variation-settings: var(
+          --er-icon-font-variation-settings,
           'FILL' 0,
           'wght' 400,
           'GRAD' 0,
-          'opsz' 24;
+          'opsz' 24
+        );
         line-height: 1;
         padding: 0;
         text-align: center;
         vertical-align: middle;
+      }
+
+      :host([filled]) {
+        font-variation-settings: var(
+          --er-icon-font-variation-settings,
+          'FILL' 1,
+          'wght' 400,
+          'GRAD' 0,
+          'opsz' 24
+        );
+      }
+
+      :host([variant='outlined']) {
+        --er-icon-font-family: 'Material Symbols Outlined';
+      }
+
+      :host([variant='rounded']) {
+        --er-icon-font-family: 'Material Symbols Rounded';
+      }
+
+      :host([variant='sharp']) {
+        --er-icon-font-family: 'Material Symbols Sharp';
       }
 
       :host([disabled]) {
@@ -155,10 +179,20 @@ export class ErIcon extends NavigationMixin(LitElement) {
 
       .material-symbols-outlined {
         display: inline-block;
+        direction: ltr;
+        font-family: var(--er-icon-font-family, 'Material Symbols Outlined');
+        font-feature-settings: 'liga';
         font-size: inherit;
+        font-style: normal;
+        font-weight: normal;
+        letter-spacing: normal;
         line-height: 1;
-        overflow: hidden;
         max-width: var(--er-icon-font-size, 1em);
+        overflow: hidden;
+        text-transform: none;
+        white-space: nowrap;
+        word-wrap: normal;
+        -webkit-font-smoothing: antialiased;
       }
 
       :host([highlight]) {
@@ -204,6 +238,14 @@ export class ErIcon extends NavigationMixin(LitElement) {
   @property({ reflect: true })
   highlight?: string;
 
+  /** Material Symbols style variant (`outlined`, `rounded`, or `sharp`). */
+  @property({ reflect: true })
+  variant?: 'outlined' | 'rounded' | 'sharp';
+
+  /** Render the icon using the filled variation (`FILL` 1). */
+  @property({ type: Boolean, reflect: true })
+  filled = false;
+
   protected override willUpdate(changedProperties: PropertyValues) {
     if (changedProperties.has('highlight')) {
       if (!this.highlight) {
@@ -246,13 +288,7 @@ export class ErIcon extends NavigationMixin(LitElement) {
       }
     }
 
-    return html`
-      <link
-        rel="stylesheet"
-        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200"
-      />
-      <span class="material-symbols-outlined">${this.icon}</span>
-    `;
+    return html`<span class="material-symbols-outlined">${this.icon}</span>`;
   }
 }
 

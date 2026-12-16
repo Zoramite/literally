@@ -27,9 +27,10 @@ describe('ErIcon', () => {
     const span = icon.shadowRoot?.querySelector('.material-symbols-outlined');
     expect(span).not.toBeNull();
     expect(span?.textContent).toBe('star');
+    expect(icon.shadowRoot?.querySelector('link')).toBeNull();
   });
 
-  test('defines icon font size on host and inherit in span styles', () => {
+  test('defines icon font size, variant families, and filled variation in styles', () => {
     const styles = ErIcon.styles;
     const styleStrings = (Array.isArray(styles) ? styles : [styles]).map((s) =>
       s.toString(),
@@ -43,5 +44,11 @@ describe('ErIcon', () => {
     expect(combinedStyles).toContain(
       'max-width: var(--er-icon-font-size, 1em)',
     );
+    expect(combinedStyles).toContain(
+      "font-family: var(--er-icon-font-family, 'Material Symbols Outlined')",
+    );
+    expect(combinedStyles).toContain('Material Symbols Rounded');
+    expect(combinedStyles).toContain('Material Symbols Sharp');
+    expect(combinedStyles).toContain(':host([filled])');
   });
 });

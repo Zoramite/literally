@@ -8,6 +8,7 @@
       "import": "./dist/feature-flags/index.js",
       "default": "./dist/feature-flags/index.js"
     },
+    "./theme/tokens.css": "./theme/tokens.css",
     "./*": {
       "types": "./dist/*.d.ts",
       "import": "./dist/*.js",
@@ -45,6 +46,7 @@
   "files": [
     "dist",
     "bin",
+    "theme",
     "custom-elements.json",
     "README.md",
     "CHANGELOG.md"

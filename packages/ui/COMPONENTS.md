@@ -26,23 +26,91 @@ Bottom sheet for positioning content at the bottom of the page as a popup.
 | `opened` | `CustomEvent` |             |
 | `closed` | `CustomEvent` |             |
 
+### `<er-butter-bar>` (ErButterBar)
+
+**File**: [er-butter-bar.ts](src/er-butter-bar.ts)
+
+Non-blocking notification bar ("butter bar") for surfacing in-progress API
+operations, completion confirmations, warnings, and errors.
+
+#### Properties & Attributes
+
+| Name                     | Type                | Default           | Description                                                                                                                      |
+| ------------------------ | ------------------- | ----------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| `open` (attr)            | `boolean`           | `false`           | Whether the butter bar is currently visible.                                                                                     |
+| `type` (attr)            | `ButterBarType`     | `'info'`          | Notification semantic type.                                                                                                      |
+| `message` (attr)         | `string`            | `''`              | Primary notification message.                                                                                                    |
+| `detail` (attr)          | `string`            | `''`              | Optional secondary detail text.                                                                                                  |
+| `dismissible` (attr)     | `boolean`           | `false`           | Whether a dismiss button is shown.                                                                                               |
+| `auto-dismiss-ms` (attr) | `number`            | `0`               | Optional auto-dismiss delay in milliseconds (ignored when `type === 'progress'`). Pauses automatically while hovered or focused. |
+| `position` (attr)        | `ButterBarPosition` | `'bottom'`        | Placement mode: `'bottom'` (default), `'top'`, or `'inline'`.                                                                    |
+| `region-label` (attr)    | `string`            | `'Notifications'` | Accessible label for the notification region landmark.                                                                           |
+| `autoDismissMs` (prop)   | `number`            | `0`               | Optional auto-dismiss delay in milliseconds (ignored when `type === 'progress'`). Pauses automatically while hovered or focused. |
+| `regionLabel` (prop)     | `string`            | `'Notifications'` | Accessible label for the notification region landmark.                                                                           |
+| `dismiss` (prop)         | `any`               | `-`               | Programmatically dismiss the butter bar and emit a `dismiss` event.                                                              |
+
+#### Slots
+
+| Name        | Description                                                            |
+| ----------- | ---------------------------------------------------------------------- |
+| _(default)_ | Custom message content (used when `message` is empty or alongside it). |
+| `icon`      | Custom leading icon or indicator.                                      |
+| `actions`   | Optional action controls (e.g. Retry, View, Undo).                     |
+
+#### Events
+
+| Name        | Type          | Description                                                               |
+| ----------- | ------------- | ------------------------------------------------------------------------- |
+| `undefined` | `CustomEvent` |                                                                           |
+| `dismiss`   | `Event`       | Fired when the butter bar is dismissed by the user or auto-dismiss timer. |
+| `opened`    | `Event`       | Fired when the butter bar opens.                                          |
+| `closed`    | `Event`       | Fired when the butter bar closes.                                         |
+
+### `<er-butter-bar-host>` (ErButterBarHost)
+
+**File**: [er-butter-bar-host.ts](src/er-butter-bar-host.ts)
+
+App-level host that subscribes to a `ButterBarManager` and renders active
+`<er-butter-bar>` notifications in a Top Layer stack.
+
+#### Properties & Attributes
+
+| Name                          | Type               | Default            | Description                                                                                                                                              |
+| ----------------------------- | ------------------ | ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `position` (attr)             | `'bottom'          | 'top'`             | `'bottom'`                                                                                                                                               | Placement of the notification stack (`'bottom'` or `'top'`). |
+| `region-label` (attr)         | `string`           | `'Notifications'`  | Accessible label for the notifications landmark region.                                                                                                  |
+| `listen-to-processing` (attr) | `boolean`          | `false`            | When true, listens on `window` for `ProcessingMixin` `processing-start` and `processing-stop` events and surfaces a `progress` butter bar automatically. |
+| `manager` (prop)              | `ButterBarManager` | `butterBarManager` | Manager instance to subscribe to (defaults to shared `butterBarManager`).                                                                                |
+| `regionLabel` (prop)          | `string`           | `'Notifications'`  | Accessible label for the notifications landmark region.                                                                                                  |
+| `listenToProcessing` (prop)   | `boolean`          | `false`            | When true, listens on `window` for `ProcessingMixin` `processing-start` and `processing-stop` events and surfaces a `progress` butter bar automatically. |
+
 ### `<er-button>` (ErButton)
 
 **File**: [er-button.ts](src/er-button.ts)
 
 Button visual element for actions and links.
 
+Participates in `<form>` submission/reset as a Form-Associated Custom Element,
+supports keyboard activation (`Enter`/`Space`), blocks clicks when disabled,
+supports `popovertarget`/`popovertargetaction`, and renders a native `<a href>`
+when `path` or `href` is provided.
+
 #### Properties & Attributes
 
-| Name                | Type    | Default    | Description |
-| ------------------- | ------- | ---------- | ----------- |
-| `icon` (attr)       | `string | undefined` | `-`         |     |
-| `icon-start` (attr) | `string | undefined` | `-`         |     |
-| `icon-end` (attr)   | `string | undefined` | `-`         |     |
-| `highlight` (attr)  | `string | undefined` | `-`         |     |
-| `label` (attr)      | `string | undefined` | `-`         |     |
-| `iconStart` (prop)  | `string | undefined` | `-`         |     |
-| `iconEnd` (prop)    | `string | undefined` | `-`         |     |
+| Name                         | Type      | Default    | Description |
+| ---------------------------- | --------- | ---------- | ----------- |
+| `icon` (attr)                | `string   | undefined` | `-`         |                                                                      |
+| `icon-start` (attr)          | `string   | undefined` | `-`         |                                                                      |
+| `icon-end` (attr)            | `string   | undefined` | `-`         |                                                                      |
+| `highlight` (attr)           | `string   | undefined` | `-`         |                                                                      |
+| `label` (attr)               | `string   | undefined` | `-`         |                                                                      |
+| `type` (attr)                | `'button' | 'submit'   | 'reset'`    | `'button'`                                                           | Form action type (`button`, `submit`, or `reset`).       |
+| `popovertarget` (attr)       | `string   | undefined` | `-`         | ID of a popover element to control on activation (HTML Popover API). |
+| `popovertargetaction` (attr) | `'toggle' | 'show'     | 'hide'`     | `'toggle'`                                                           | Popover action to perform (`toggle`, `show`, or `hide`). |
+| `iconStart` (prop)           | `string   | undefined` | `-`         |                                                                      |
+| `iconEnd` (prop)             | `string   | undefined` | `-`         |                                                                      |
+| `popoverTarget` (prop)       | `string   | undefined` | `-`         | ID of a popover element to control on activation (HTML Popover API). |
+| `popoverTargetAction` (prop) | `'toggle' | 'show'     | 'hide'`     | `'toggle'`                                                           | Popover action to perform (`toggle`, `show`, or `hide`). |
 
 #### CSS Classes
 
@@ -52,6 +120,7 @@ Button visual element for actions and links.
 | `primary`                 | Style the button with the primary theme color.                                                                 |
 | `secondary`               | Style the button with the secondary outline theme.                                                             |
 | `tertiary`                | Style the button with the tertiary text theme.                                                                 |
+| `wrap`                    | Allow multi-line wrapping inside the button label.                                                             |
 | `themePrimary`            | Apply primary theme color.                                                                                     |
 | `themePrimaryContainer`   | Apply primary-container theme color.                                                                           |
 | `themeSecondary`          | Apply secondary theme color.                                                                                   |
@@ -130,12 +199,13 @@ Chip element for displaying info in a stylized way.
 
 #### Properties & Attributes
 
-| Name                | Type    | Default    | Description |
-| ------------------- | ------- | ---------- | ----------- |
-| `icon-start` (attr) | `string | undefined` | `-`         |     |
-| `icon-end` (attr)   | `string | undefined` | `-`         |     |
-| `iconStart` (prop)  | `string | undefined` | `-`         |     |
-| `iconEnd` (prop)    | `string | undefined` | `-`         |     |
+| Name                | Type      | Default    | Description                                         |
+| ------------------- | --------- | ---------- | --------------------------------------------------- |
+| `icon-start` (attr) | `string   | undefined` | `-`                                                 |     |
+| `icon-end` (attr)   | `string   | undefined` | `-`                                                 |     |
+| `selected` (attr)   | `boolean` | `false`    | Selected/pressed visual state for toggleable chips. |
+| `iconStart` (prop)  | `string   | undefined` | `-`                                                 |     |
+| `iconEnd` (prop)    | `string   | undefined` | `-`                                                 |     |
 
 #### CSS Classes
 
@@ -180,6 +250,49 @@ Chip element for displaying info in a stylized way.
 | `fontXlarge`               | Alias for fontSizeXlarge. Supports breakpoint suffixes.                                                |
 | `fontXxlarge`              | Alias for fontSizeXxlarge. Supports breakpoint suffixes.                                               |
 | `fontXxxlarge`             | Alias for fontSizeXxxlarge. Supports breakpoint suffixes.                                              |
+
+### `<er-dialog>` (ErDialog)
+
+**File**: [er-dialog.ts](src/er-dialog.ts)
+
+Centered modal dialog wrapping the native `<dialog>` element (`showModal()`).
+
+Provides top-layer stacking, native `::backdrop`, Escape-key handling,
+light-dismiss (unless `no-auto-close` is set), and optional `header`,
+default body, and `actions` slots.
+
+#### Properties & Attributes
+
+| Name                   | Type      | Default    | Description |
+| ---------------------- | --------- | ---------- | ----------- |
+| `open` (attr)          | `boolean` | `false`    |             |
+| `no-auto-close` (attr) | `boolean` | `false`    |             |
+| `label` (attr)         | `string   | undefined` | `-`         | Accessible label for the dialog when no visible heading is linked. |
+| `isOpen` (prop)        | `boolean` | `false`    |             |
+| `noAutoClose` (prop)   | `boolean` | `false`    |             |
+
+#### Slots
+
+| Name        | Description                     |
+| ----------- | ------------------------------- |
+| _(default)_ | Main dialog body content.       |
+| `header`    | Optional header/title content.  |
+| `actions`   | Optional footer action buttons. |
+
+#### Events
+
+| Name     | Type          | Description |
+| -------- | ------------- | ----------- |
+| `closed` | `CustomEvent` |             |
+| `opened` | `CustomEvent` |             |
+
+#### CSS Classes
+
+| Name    | Description                        |
+| ------- | ---------------------------------- |
+| `small` | Narrow dialog max-width (`400px`). |
+| `large` | Wide dialog max-width (`800px`).   |
+| `full`  | Full-width dialog (`95dvw`).       |
 
 ### `<er-fab>` (ErFab)
 
@@ -299,6 +412,7 @@ Grid for controlling the layout of the page.
 | Name               | Description                                                                                                   |
 | ------------------ | ------------------------------------------------------------------------------------------------------------- |
 | `sub`              | Subgrid for nesting inside another grid or grid item. Inherits parent column tracks and removes page margins. |
+| `noMargin`         | Remove outer horizontal margins for embedding inside padded containers.                                       |
 | `gapRowSmall`      | Set small row gap. Supports breakpoint suffixes (e.g. gapRowSmallOnMobile).                                   |
 | `gapRowMedium`     | Set medium row gap. Supports breakpoint suffixes (e.g. gapRowMediumOnMobile).                                 |
 | `gapRowLarge`      | Set large row gap. Supports breakpoint suffixes (e.g. gapRowLargeOnMobile).                                   |
@@ -395,14 +509,16 @@ Element for displaying material symbol icons.
 
 #### Properties & Attributes
 
-| Name                | Type      | Default    | Description |
-| ------------------- | --------- | ---------- | ----------- |
-| `icon` (attr)       | `string`  | `''`       |             |
-| `color` (attr)      | `string   | undefined` | `-`         |     |
-| `disabled` (attr)   | `boolean` | `false`    |             |
-| `keep-color` (attr) | `boolean` | `false`    |             |
-| `highlight` (attr)  | `string   | undefined` | `-`         |     |
-| `keepColor` (prop)  | `boolean` | `false`    |             |
+| Name                | Type        | Default    | Description                                            |
+| ------------------- | ----------- | ---------- | ------------------------------------------------------ |
+| `icon` (attr)       | `string`    | `''`       |                                                        |
+| `color` (attr)      | `string     | undefined` | `-`                                                    |            |
+| `disabled` (attr)   | `boolean`   | `false`    |                                                        |
+| `keep-color` (attr) | `boolean`   | `false`    |                                                        |
+| `highlight` (attr)  | `string     | undefined` | `-`                                                    |            |
+| `variant` (attr)    | `'outlined' | 'rounded'  | 'sharp'                                                | undefined` | `-` | Material Symbols style variant (`outlined`, `rounded`, or `sharp`). |
+| `filled` (attr)     | `boolean`   | `false`    | Render the icon using the filled variation (`FILL` 1). |
+| `keepColor` (prop)  | `boolean`   | `false`    |                                                        |
 
 #### CSS Classes
 

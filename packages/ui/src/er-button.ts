@@ -8,10 +8,16 @@ import './er-icon';
 /**
  * Button visual element for actions and links.
  *
+ * Participates in `<form>` submission/reset as a Form-Associated Custom Element,
+ * supports keyboard activation (`Enter`/`Space`), blocks clicks when disabled,
+ * supports `popovertarget`/`popovertargetaction`, and renders a native `<a href>`
+ * when `path` or `href` is provided.
+ *
  * @cssclass noLink - Disable the pointer cursor.
  * @cssclass primary - Style the button with the primary theme color.
  * @cssclass secondary - Style the button with the secondary outline theme.
  * @cssclass tertiary - Style the button with the tertiary text theme.
+ * @cssclass wrap - Allow multi-line wrapping inside the button label.
  * @cssclass themePrimary - Apply primary theme color.
  * @cssclass themePrimaryContainer - Apply primary-container theme color.
  * @cssclass themeSecondary - Apply secondary theme color.
@@ -45,18 +51,23 @@ import './er-icon';
  */
 @customElement('er-button')
 export class ErButton extends NavigationMixin(LitElement) {
+  static formAssociated = true;
+
   static styles = [
     css`
       :host {
         align-items: center;
         background-color: var(
           --er-button-background-color,
-          var(--md-sys-color-surface)
+          var(--er-button-theme-background-color, var(--md-sys-color-surface))
         );
         border: 1px solid var(--er-button-border-color, transparent);
         border-radius: var(--er-button-border-radius, var(--space-small));
         box-sizing: border-box;
-        color: var(--er-button-color, var(--md-sys-color-on-surface));
+        color: var(
+          --er-button-color,
+          var(--er-button-theme-color, var(--md-sys-color-on-surface))
+        );
         cursor: pointer;
         display: inline-flex;
         flex-direction: row;
@@ -75,15 +86,30 @@ export class ErButton extends NavigationMixin(LitElement) {
           --er-button-icon-font-size,
           var(--er-button-font-size, 1em)
         );
+        --er-icon-on-color: var(
+          --er-button-color,
+          var(--er-button-theme-color, var(--md-sys-color-on-surface))
+        );
         gap: var(--space-small);
         line-height: 1;
+        min-height: var(
+          --er-button-min-height,
+          var(--er-min-touch-target, auto)
+        );
         padding: var(--space-small) var(--space-medium);
+        position: relative;
         user-select: none;
         vertical-align: middle;
         white-space: nowrap;
       }
 
-      :host([disabled]) {
+      :host(:focus-visible) {
+        outline: 2px solid var(--md-sys-color-primary);
+        outline-offset: 2px;
+      }
+
+      :host([disabled]),
+      :host(:disabled) {
         cursor: initial;
         opacity: 0.5;
       }
@@ -122,15 +148,31 @@ export class ErButton extends NavigationMixin(LitElement) {
       }
 
       :host(.secondary) {
-        --er-button-border-color: var(--er-button-theme-background-color);
-        --er-button-color: var(--er-button-theme-background-color);
-        --er-icon-on-color: var(--er-button-theme-background-color);
+        --er-button-background-color: transparent;
+        --er-button-border-color: var(
+          --er-button-theme-outline-color,
+          var(--er-button-theme-background-color)
+        );
+        --er-button-color: var(
+          --er-button-theme-foreground-color,
+          var(--er-button-theme-background-color)
+        );
+        --er-icon-on-color: var(
+          --er-button-theme-foreground-color,
+          var(--er-button-theme-background-color)
+        );
       }
 
       :host(.tertiary) {
         --er-button-background-color: transparent;
-        --er-button-color: var(--er-button-theme-background-color);
-        --er-icon-on-color: var(--er-button-theme-background-color);
+        --er-button-color: var(
+          --er-button-theme-foreground-color,
+          var(--er-button-theme-background-color)
+        );
+        --er-icon-on-color: var(
+          --er-button-theme-foreground-color,
+          var(--er-button-theme-background-color)
+        );
       }
 
       :host(.themePrimary) {
@@ -182,11 +224,17 @@ export class ErButton extends NavigationMixin(LitElement) {
       :host(.themeSurface) {
         --er-button-theme-background-color: var(--md-sys-color-surface);
         --er-button-theme-color: var(--md-sys-color-on-surface);
+        --er-button-theme-foreground-color: var(--md-sys-color-on-surface);
+        --er-button-theme-outline-color: var(--md-sys-color-outline-variant);
       }
 
       :host(.themeSurfaceVariant) {
         --er-button-theme-background-color: var(--md-sys-color-surface-variant);
         --er-button-theme-color: var(--md-sys-color-on-surface-variant);
+        --er-button-theme-foreground-color: var(
+          --md-sys-color-on-surface-variant
+        );
+        --er-button-theme-outline-color: var(--md-sys-color-outline-variant);
       }
 
       :host(.themeSurfaceContainer) {
@@ -194,17 +242,61 @@ export class ErButton extends NavigationMixin(LitElement) {
           --md-sys-color-surface-container
         );
         --er-button-theme-color: var(--md-sys-color-on-surface);
+        --er-button-theme-foreground-color: var(--md-sys-color-on-surface);
+        --er-button-theme-outline-color: var(--md-sys-color-outline-variant);
       }
 
       :host([path]:hover:not([disabled])),
+      :host([href]:hover:not([disabled])),
       :host(.link:hover:not([disabled])) {
         outline: 1px solid
           color-mix(
             in srgb,
-            var(--er-button-theme-background-color) 60%,
+            var(
+                --er-button-theme-outline-color,
+                var(
+                  --er-button-theme-background-color,
+                  var(--md-sys-color-outline)
+                )
+              )
+              60%,
             transparent
           );
         outline-offset: -1px;
+      }
+
+      :host(.wrap) {
+        text-align: left;
+        white-space: normal;
+      }
+
+      :host(.wrap) .label {
+        height: auto;
+        line-height: 1.3;
+      }
+
+      .nav-link {
+        align-items: inherit;
+        color: inherit;
+        display: inline-flex;
+        flex-direction: inherit;
+        flex-wrap: inherit;
+        gap: inherit;
+        justify-content: inherit;
+        text-decoration: none;
+        width: 100%;
+      }
+
+      .nav-link::after {
+        border-radius: inherit;
+        content: '';
+        inset: 0;
+        position: absolute;
+      }
+
+      .nav-link:focus-visible {
+        outline: 2px solid var(--md-sys-color-primary);
+        outline-offset: 2px;
       }
 
       er-icon {
@@ -318,8 +410,176 @@ export class ErButton extends NavigationMixin(LitElement) {
   @property({})
   label?: string;
 
+  /** Form action type (`button`, `submit`, or `reset`). */
+  @property({ reflect: true })
+  type: 'button' | 'submit' | 'reset' = 'button';
+
+  /** ID of a popover element to control on activation (HTML Popover API). */
+  @property({ attribute: 'popovertarget', reflect: true })
+  popoverTarget?: string;
+
+  /** Popover action to perform (`toggle`, `show`, or `hide`). */
+  @property({ attribute: 'popovertargetaction', reflect: true })
+  popoverTargetAction: 'toggle' | 'show' | 'hide' = 'toggle';
+
   @state()
   private hasSlottedContent = false;
+
+  @state()
+  private _formDisabled = false;
+
+  private _internals?: ElementInternals;
+  private _managedTabIndex = false;
+  private _managedRole = false;
+
+  constructor() {
+    super();
+    if (typeof this.attachInternals === 'function') {
+      try {
+        this._internals = this.attachInternals();
+      } catch {
+        // Environments without full ElementInternals support (e.g. older jsdom).
+      }
+    }
+  }
+
+  private get _effectiveDisabled(): boolean {
+    return this.isDisabled || this._formDisabled;
+  }
+
+  formDisabledCallback(disabled: boolean): void {
+    this._formDisabled = disabled;
+    this._syncAccessibility();
+  }
+
+  private _onButtonClickCapture = (evt: MouseEvent) => {
+    if (this._effectiveDisabled) {
+      evt.preventDefault();
+      evt.stopImmediatePropagation();
+    }
+  };
+
+  private _onButtonClick = (evt: MouseEvent) => {
+    if (this._effectiveDisabled || evt.defaultPrevented) {
+      return;
+    }
+
+    if (this.popoverTarget) {
+      this._invokePopoverTarget();
+    }
+
+    if (this.type === 'submit') {
+      this._internals?.form?.requestSubmit();
+    } else if (this.type === 'reset') {
+      this._internals?.form?.reset();
+    }
+  };
+
+  private _onKeyDown = (evt: KeyboardEvent) => {
+    if (this.hasNavigationTarget || this._effectiveDisabled) {
+      return;
+    }
+
+    if (evt.key === 'Enter') {
+      evt.preventDefault();
+      this.click();
+    } else if (evt.key === ' ') {
+      evt.preventDefault();
+    }
+  };
+
+  private _onKeyUp = (evt: KeyboardEvent) => {
+    if (this.hasNavigationTarget || this._effectiveDisabled) {
+      return;
+    }
+
+    if (evt.key === ' ') {
+      evt.preventDefault();
+      this.click();
+    }
+  };
+
+  private _invokePopoverTarget(): void {
+    if (!this.popoverTarget) {
+      return;
+    }
+
+    const root = this.getRootNode();
+    let target: HTMLElement | null = null;
+    if (root instanceof ShadowRoot || root instanceof Document) {
+      target = root.getElementById(this.popoverTarget);
+    }
+    if (!target && typeof document !== 'undefined') {
+      target = document.getElementById(this.popoverTarget);
+    }
+    if (!target) {
+      return;
+    }
+
+    if (
+      this.popoverTargetAction === 'show' &&
+      typeof target.showPopover === 'function'
+    ) {
+      target.showPopover();
+    } else if (
+      this.popoverTargetAction === 'hide' &&
+      typeof target.hidePopover === 'function'
+    ) {
+      target.hidePopover();
+    } else if (typeof target.togglePopover === 'function') {
+      target.togglePopover();
+    }
+  }
+
+  private _syncAccessibility(): void {
+    const disabled = this._effectiveDisabled;
+
+    if (this.hasNavigationTarget) {
+      if (this._internals && 'role' in this._internals) {
+        this._internals.role = null;
+      }
+      if (this._managedRole) {
+        this.removeAttribute('role');
+        this._managedRole = false;
+      }
+      if (this._managedTabIndex) {
+        this.removeAttribute('tabindex');
+        this._managedTabIndex = false;
+      }
+      if (disabled) {
+        this.setAttribute('aria-disabled', 'true');
+      } else {
+        this.removeAttribute('aria-disabled');
+      }
+      return;
+    }
+
+    if (this._internals && 'role' in this._internals) {
+      this._internals.role = 'button';
+    }
+    if (!this.hasAttribute('role')) {
+      this.setAttribute('role', 'button');
+      this._managedRole = true;
+    }
+
+    if (disabled) {
+      this.setAttribute('aria-disabled', 'true');
+      if (
+        !this.hasAttribute('tabindex') ||
+        this._managedTabIndex ||
+        this.getAttribute('tabindex') === '0'
+      ) {
+        this.setAttribute('tabindex', '-1');
+        this._managedTabIndex = true;
+      }
+    } else {
+      this.removeAttribute('aria-disabled');
+      if (!this.hasAttribute('tabindex') || this._managedTabIndex) {
+        this.setAttribute('tabindex', '0');
+        this._managedTabIndex = true;
+      }
+    }
+  }
 
   connectedCallback(): void {
     super.connectedCallback();
@@ -332,6 +592,20 @@ export class ErButton extends NavigationMixin(LitElement) {
         (n) => (n.textContent ?? '').trim().length > 0,
       );
     }
+
+    this.addEventListener('click', this._onButtonClickCapture, true);
+    this.addEventListener('click', this._onButtonClick);
+    this.addEventListener('keydown', this._onKeyDown);
+    this.addEventListener('keyup', this._onKeyUp);
+    this._syncAccessibility();
+  }
+
+  disconnectedCallback(): void {
+    this.removeEventListener('click', this._onButtonClickCapture, true);
+    this.removeEventListener('click', this._onButtonClick);
+    this.removeEventListener('keydown', this._onKeyDown);
+    this.removeEventListener('keyup', this._onKeyUp);
+    super.disconnectedCallback();
   }
 
   private handleSlotChange(e: Event) {
@@ -342,7 +616,22 @@ export class ErButton extends NavigationMixin(LitElement) {
   }
 
   render() {
-    return html`${this.renderStartIcon()}${this.renderLabel()}${this.renderEndIcon()}`;
+    const content = html`${this.renderStartIcon()}${this.renderLabel()}${this.renderEndIcon()}`;
+
+    if (this.hasNavigationTarget) {
+      const href = this._effectiveDisabled ? undefined : this.resolvedHref;
+      return html`<a
+        class="nav-link"
+        href=${href ?? nothing}
+        target=${this.resolvedTarget ?? nothing}
+        rel=${this.resolvedRel ?? nothing}
+        aria-disabled=${this._effectiveDisabled ? 'true' : nothing}
+        @click=${this.handleAnchorClick}
+        >${content}</a
+      >`;
+    }
+
+    return content;
   }
 
   renderStartIcon() {
@@ -388,6 +677,15 @@ export class ErButton extends NavigationMixin(LitElement) {
 
     if (changedProperties.has('label') && !this.title) {
       this.title = this.label ?? '';
+    }
+
+    if (
+      changedProperties.has('isDisabled') ||
+      changedProperties.has('path') ||
+      changedProperties.has('rootPath') ||
+      changedProperties.has('href')
+    ) {
+      this._syncAccessibility();
     }
   }
 

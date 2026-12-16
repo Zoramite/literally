@@ -31,6 +31,75 @@ export interface NavigationEvent {
 }
 
 /**
+ * Returns true if the provided URL string targets an external protocol/origin.
+ */
+export function isExternalNavigationUrl(url: string): boolean {
+  return /^(?:[a-z][a-z0-9+.-]*:|\/\/)/i.test(url);
+}
+
+export interface ResolveNavigationHrefOptions {
+  href?: string;
+  path?: string;
+  rootPath?: string;
+  routerMode?: 'hash' | 'path';
+  currentRootPath?: string;
+}
+
+/**
+ * Resolves a concrete `href` string from navigation attributes and router mode.
+ */
+export function resolveNavigationHref({
+  href,
+  path,
+  rootPath,
+  routerMode = 'path',
+  currentRootPath = '',
+}: ResolveNavigationHrefOptions): string | undefined {
+  if (href !== undefined && href !== '') {
+    return href;
+  }
+
+  if (path === undefined && rootPath === undefined) {
+    return undefined;
+  }
+
+  if (path && isExternalNavigationUrl(path)) {
+    return path;
+  }
+
+  const rawRoot = rootPath !== undefined ? rootPath : currentRootPath;
+  const normalizedRoot =
+    !rawRoot || rawRoot === '/'
+      ? ''
+      : `${rawRoot.startsWith('/') ? rawRoot : `/${rawRoot}`}`.replace(
+          /\/+$/,
+          '',
+        );
+
+  const rawPath = path ?? '';
+
+  if (routerMode === 'hash') {
+    const normalizedHashPath =
+      !rawPath || rawPath === '/'
+        ? '/'
+        : rawPath.startsWith('/')
+          ? rawPath
+          : `/${rawPath}`;
+    if (rootPath !== undefined && normalizedRoot) {
+      return `${normalizedRoot}/#${normalizedHashPath}`;
+    }
+    return `#${normalizedHashPath}`;
+  }
+
+  if (!rawPath || rawPath === '/') {
+    return normalizedRoot || '/';
+  }
+
+  const normalizedPath = rawPath.startsWith('/') ? rawPath : `/${rawPath}`;
+  return normalizedRoot ? `${normalizedRoot}${normalizedPath}` : normalizedPath;
+}
+
+/**
  * Navigation custom event creation.
  */
 export function navigateToPathEvent(

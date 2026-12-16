@@ -295,3 +295,60 @@ export const FontSizes: StoryObj = {
     </div>
   `,
 };
+
+export const SurfaceContrastAndFeatures: StoryObj = {
+  render: () => html`
+    <div style="display: flex; flex-direction: column; gap: 16px;">
+      <div
+        style="display: flex; gap: 12px; flex-wrap: wrap; align-items: center;"
+      >
+        <er-button
+          class="secondary themeSurface"
+          icon="settings"
+          label="Secondary Surface"
+        ></er-button>
+        <er-button
+          class="tertiary themeSurface"
+          icon="help"
+          label="Tertiary Surface"
+        ></er-button>
+        <er-button
+          class="secondary themeSurfaceContainer"
+          icon="tune"
+          label="Secondary SurfaceContainer"
+        ></er-button>
+        <er-button
+          class="themePrimaryContainer"
+          icon="auto_awesome"
+          label="Auto-Activated Theme"
+        ></er-button>
+      </div>
+      <div
+        style="display: flex; gap: 12px; flex-wrap: wrap; align-items: center; --er-min-touch-target: 44px;"
+      >
+        <er-button
+          class="primary themePrimary"
+          icon="touch_app"
+          label="44px Touch Target"
+        ></er-button>
+        <er-button
+          class="secondary themePrimary"
+          path="/docs"
+          icon-end="open_in_new"
+          label="Native Link Button"
+        ></er-button>
+        <er-button
+          class="primary themePrimary"
+          disabled
+          icon="block"
+          label="Disabled"
+        ></er-button>
+      </div>
+      <div style="max-width: 240px;">
+        <er-button class="secondary themeSurface wrap full" icon="notes">
+          Multi-line wrapping button label for narrow containers
+        </er-button>
+      </div>
+    </div>
+  `,
+};

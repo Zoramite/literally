@@ -45,6 +45,8 @@ describe('ErGrid and ErGridItem', () => {
     expect(combinedStyles).toContain('subgrid');
     expect(combinedStyles).toContain('grid-column: 1 / -1');
     expect(combinedStyles).toContain(':host(:not(.sub))');
+    expect(combinedStyles).toContain('--er-grid-margin');
+    expect(combinedStyles).toContain(':host(.noMargin)');
   });
 
   test('defines subgrid bridging styles in ErGridItem', () => {

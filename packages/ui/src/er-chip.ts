@@ -52,17 +52,23 @@ export class ErChip extends NavigationMixin(LitElement) {
   static styles = [
     css`
       :host {
-        display: inline-grid;
-        line-height: 1;
-        white-space: nowrap;
         align-items: center;
         background-color: var(
           --er-chip-background-color,
-          var(--md-sys-color-surface)
+          var(--er-chip-theme-background-color, var(--md-sys-color-surface))
         );
-        border: 1px solid var(--er-chip-border-color, transparent);
+        border: var(--er-chip-border-width, 1px)
+          var(--er-chip-border-style, solid)
+          var(--er-chip-border-color, transparent);
         border-radius: var(--er-chip-border-radius, var(--space-small));
-        color: var(--er-chip-color, var(--md-sys-color-on-surface));
+        box-sizing: border-box;
+        color: var(
+          --er-chip-color,
+          var(--er-chip-theme-color, var(--md-sys-color-on-surface))
+        );
+        display: inline-flex;
+        flex-direction: row;
+        flex-wrap: nowrap;
         font-family: var(--er-chip-font-family, var(--body-font-family));
         font-optical-sizing: var(
           --er-chip-font-optical-sizing,
@@ -74,9 +80,20 @@ export class ErChip extends NavigationMixin(LitElement) {
           --er-chip-icon-font-size,
           var(--er-chip-font-size, 1em)
         );
-        grid-gap: var(--space-small);
-        grid-template-columns: 1fr;
+        --er-icon-on-color: var(
+          --er-chip-color,
+          var(--er-chip-theme-color, var(--md-sys-color-on-surface))
+        );
+        gap: var(--space-small);
+        line-height: 1;
         padding: var(--space-xsmall) var(--space-small);
+        position: relative;
+        white-space: nowrap;
+      }
+
+      :host([disabled]) {
+        cursor: initial;
+        opacity: 0.5;
       }
 
       :host(.alignSelfCenter) {
@@ -97,33 +114,63 @@ export class ErChip extends NavigationMixin(LitElement) {
       }
 
       :host(.center) {
+        justify-content: center;
         text-align: center;
       }
 
       :host(.primary) {
         --er-chip-background-color: var(--er-chip-theme-background-color);
         --er-chip-color: var(--er-chip-theme-color);
+        --er-icon-color: var(--er-chip-theme-background-color);
+        --er-icon-on-color: var(--er-chip-theme-color);
       }
 
       :host(.secondary) {
-        --er-chip-border-color: var(--er-chip-theme-background-color);
-        --er-chip-color: var(--er-chip-theme-background-color);
+        --er-chip-background-color: transparent;
+        --er-chip-border-color: var(
+          --er-chip-theme-outline-color,
+          var(--er-chip-theme-background-color)
+        );
+        --er-chip-color: var(
+          --er-chip-theme-foreground-color,
+          var(--er-chip-theme-background-color)
+        );
+        --er-icon-on-color: var(
+          --er-chip-theme-foreground-color,
+          var(--er-chip-theme-background-color)
+        );
       }
 
       :host(.tertiary) {
-        --er-chip-color: var(--er-chip-theme-color);
+        --er-chip-background-color: transparent;
+        --er-chip-color: var(
+          --er-chip-theme-foreground-color,
+          var(--er-chip-theme-background-color)
+        );
+        --er-icon-on-color: var(
+          --er-chip-theme-foreground-color,
+          var(--er-chip-theme-background-color)
+        );
       }
 
-      :host([icon-end]) {
-        grid-template-columns: auto min-content;
-      }
-
-      :host([icon-start]) {
-        grid-template-columns: min-content auto;
-      }
-
-      :host([icon-start][icon-end]) {
-        grid-template-columns: min-content auto min-content;
+      :host([selected]),
+      :host([aria-pressed='true']) {
+        --er-chip-background-color: var(
+          --er-chip-selected-background-color,
+          var(--md-sys-color-primary-container)
+        );
+        --er-chip-border-color: var(
+          --er-chip-selected-border-color,
+          var(--md-sys-color-primary)
+        );
+        --er-chip-color: var(
+          --er-chip-selected-color,
+          var(--md-sys-color-on-primary-container)
+        );
+        --er-icon-on-color: var(
+          --er-chip-selected-color,
+          var(--md-sys-color-on-primary-container)
+        );
       }
 
       :host(.themePrimary) {
@@ -173,16 +220,24 @@ export class ErChip extends NavigationMixin(LitElement) {
       :host(.themeSurface) {
         --er-chip-theme-background-color: var(--md-sys-color-surface);
         --er-chip-theme-color: var(--md-sys-color-on-surface);
+        --er-chip-theme-foreground-color: var(--md-sys-color-on-surface);
+        --er-chip-theme-outline-color: var(--md-sys-color-outline-variant);
       }
 
       :host(.themeSurfaceVariant) {
         --er-chip-theme-background-color: var(--md-sys-color-surface-variant);
         --er-chip-theme-color: var(--md-sys-color-on-surface-variant);
+        --er-chip-theme-foreground-color: var(
+          --md-sys-color-on-surface-variant
+        );
+        --er-chip-theme-outline-color: var(--md-sys-color-outline-variant);
       }
 
       :host(.themeSurfaceContainer) {
         --er-chip-theme-background-color: var(--md-sys-color-surface-container);
         --er-chip-theme-color: var(--md-sys-color-on-surface);
+        --er-chip-theme-foreground-color: var(--md-sys-color-on-surface);
+        --er-chip-theme-outline-color: var(--md-sys-color-outline-variant);
       }
 
       :host(.themeSurfaceContainerLow) {
@@ -190,20 +245,63 @@ export class ErChip extends NavigationMixin(LitElement) {
           --md-sys-color-surface-container-low
         );
         --er-chip-theme-color: var(--md-sys-color-on-surface);
+        --er-chip-theme-foreground-color: var(--md-sys-color-on-surface);
+        --er-chip-theme-outline-color: var(--md-sys-color-outline-variant);
       }
 
-      :host(.link:hover),
-      :host([path]:hover) {
+      :host(.link:hover:not([disabled])),
+      :host([path]:hover:not([disabled])),
+      :host([href]:hover:not([disabled])) {
         cursor: pointer;
       }
 
-      :host(.link.secondary:hover),
-      :host([path].secondary:hover) {
+      :host(.link.secondary:hover:not([disabled])),
+      :host([path].secondary:hover:not([disabled])),
+      :host([href].secondary:hover:not([disabled])) {
         --er-chip-background-color: var(--md-sys-color-surface-variant);
       }
 
       :host(.capitalize) {
         text-transform: capitalize;
+      }
+
+      .label {
+        align-items: center;
+        display: inline-flex;
+        flex: 1 1 auto;
+        gap: var(--space-xsmall);
+        justify-content: inherit;
+        min-width: 0;
+      }
+
+      .nav-link {
+        align-items: inherit;
+        color: inherit;
+        display: inline-flex;
+        flex-direction: inherit;
+        flex-wrap: inherit;
+        gap: inherit;
+        justify-content: inherit;
+        text-decoration: none;
+        width: 100%;
+      }
+
+      .nav-link::after {
+        border-radius: inherit;
+        content: '';
+        inset: 0;
+        position: absolute;
+      }
+
+      .nav-link:focus-visible {
+        outline: 2px solid var(--md-sys-color-primary);
+        outline-offset: 2px;
+      }
+
+      er-icon {
+        background-color: transparent;
+        border: none;
+        flex-shrink: 0;
       }
 
       ::slotted(*) {
@@ -214,6 +312,10 @@ export class ErChip extends NavigationMixin(LitElement) {
       :host(.wrap) {
         white-space: wrap;
         text-wrap: pretty;
+      }
+
+      :host(.wrap) .label {
+        flex-wrap: wrap;
       }
 
       :host(.wrap)::slotted(*) {
@@ -291,12 +393,31 @@ export class ErChip extends NavigationMixin(LitElement) {
   @property({ attribute: 'icon-end' })
   iconEnd?: string;
 
+  /** Selected/pressed visual state for toggleable chips. */
+  @property({ type: Boolean, reflect: true })
+  selected = false;
+
   render() {
-    return html`
+    const content = html`
       ${this.renderStartIcon()}
-      <slot></slot>
+      <span class="label"><slot></slot></span>
       ${this.renderEndIcon()}
     `;
+
+    if (this.hasNavigationTarget) {
+      const href = this.isDisabled ? undefined : this.resolvedHref;
+      return html`<a
+        class="nav-link"
+        href=${href ?? nothing}
+        target=${this.resolvedTarget ?? nothing}
+        rel=${this.resolvedRel ?? nothing}
+        aria-disabled=${this.isDisabled ? 'true' : nothing}
+        @click=${this.handleAnchorClick}
+        >${content}</a
+      >`;
+    }
+
+    return content;
   }
 
   renderEndIcon() {
@@ -304,7 +425,7 @@ export class ErChip extends NavigationMixin(LitElement) {
       return nothing;
     }
 
-    return html` <er-icon icon=${this.iconEnd}></er-icon> `;
+    return html`<er-icon icon=${this.iconEnd}></er-icon>`;
   }
 
   renderStartIcon() {
@@ -312,7 +433,7 @@ export class ErChip extends NavigationMixin(LitElement) {
       return nothing;
     }
 
-    return html` <er-icon icon=${this.iconStart}></er-icon> `;
+    return html`<er-icon icon=${this.iconStart}></er-icon>`;
   }
 }
 
